@@ -49,7 +49,6 @@ export function adapterFactory({window} = {}, options = {
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
-      commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
       commonShim.shimConnectionState(window, browserDetails);
       commonShim.shimMaxMessageSize(window, browserDetails);
       commonShim.shimSendThrowTypeError(window, browserDetails);
