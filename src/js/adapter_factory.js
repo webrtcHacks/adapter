@@ -55,8 +55,7 @@ export function adapterFactory({window} = {}, options = {
       commonShim.removeExtmapAllowMixed(window, browserDetails);
       break;
     case 'firefox':
-      if (!firefoxShim || !firefoxShim.shimPeerConnection ||
-          !options.shimFirefox) {
+      if (!options.shimFirefox) {
         logging('Firefox shim is not included in this adapter release.');
         return adapter;
       }
@@ -69,7 +68,6 @@ export function adapterFactory({window} = {}, options = {
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
       firefoxShim.shimGetUserMedia(window, browserDetails);
-      firefoxShim.shimPeerConnection(window, browserDetails);
       firefoxShim.shimGetStats(window, browserDetails);
       firefoxShim.shimOnTrack(window, browserDetails);
       firefoxShim.shimSenderGetStats(window, browserDetails);

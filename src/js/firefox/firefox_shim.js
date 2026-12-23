@@ -24,20 +24,8 @@ export function shimOnTrack(window) {
   }
 }
 
-export function shimPeerConnection(window) {
-  if (typeof window !== 'object' ||
-      !(window.RTCPeerConnection || window.mozRTCPeerConnection)) {
-    return; // probably media.peerconnection.enabled=false in about:config
-  }
-  if (!window.RTCPeerConnection && window.mozRTCPeerConnection) {
-    // very basic support for old versions.
-    window.RTCPeerConnection = window.mozRTCPeerConnection;
-  }
-}
-
 export function shimGetStats(window, browserDetails) {
-  if (typeof window !== 'object' ||
-      !(window.RTCPeerConnection || window.mozRTCPeerConnection)) {
+  if (!window.RTCPeerConnection) {
     return; // probably media.peerconnection.enabled=false in about:config
   }
   if (browserDetails.version >= 151) {
