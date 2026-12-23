@@ -6,7 +6,7 @@
  *  tree.
  */
 describe('detectBrowser', () => {
-  const detectBrowser = require('../../dist/utils.js').detectBrowser;
+  const detectBrowser = require('../../src/js/utils.js').detectBrowser;
   let window;
   let navigator;
 

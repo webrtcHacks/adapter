@@ -11,7 +11,6 @@
 describe('establishes a connection', () => {
   let pc1;
   let pc2;
-  function noop() {}
   function throwError(err) {
     console.error(err.toString());
     throw err;
@@ -44,54 +43,6 @@ describe('establishes a connection', () => {
     pc2.close();
   });
 
-  it('with legacy callbacks', (done) => {
-    pc1.onicecandidate = function(event) {
-      pc2.addIceCandidate(event.candidate, noop, throwError);
-    };
-    pc2.onicecandidate = function(event) {
-      pc1.addIceCandidate(event.candidate, noop, throwError);
-    };
-    pc1.oniceconnectionstatechange = function() {
-      if (pc1.iceConnectionState === 'connected' ||
-          pc1.iceConnectionState === 'completed') {
-        done();
-      }
-    };
-
-    var constraints = {video: true};
-    navigator.mediaDevices.getUserMedia(constraints)
-      .then(function(stream) {
-        pc1.addStream(stream);
-
-        pc1.createOffer(
-          function(offer) {
-            pc1.setLocalDescription(offer,
-              function() {
-                pc2.setRemoteDescription(offer,
-                  function() {
-                    pc2.createAnswer(
-                      function(answer) {
-                        pc2.setLocalDescription(answer,
-                          function() {
-                            pc1.setRemoteDescription(answer, noop, throwError);
-                          },
-                          throwError
-                        );
-                      },
-                      throwError
-                    );
-                  },
-                  throwError
-                );
-              },
-              throwError
-            );
-          },
-          throwError
-        );
-      });
-  });
-
   it('with promises', (done) => {
     pc1.oniceconnectionstatechange = function() {
       if (pc1.iceConnectionState === 'connected' ||
@@ -103,7 +54,7 @@ describe('establishes a connection', () => {
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
       .then(function(stream) {
-        pc1.addStream(stream);
+        stream.getTracks().forEach(track => pc1.addTrack(track, stream));
         return negotiate(pc1, pc2);
       })
       .catch(throwError);
@@ -120,8 +71,8 @@ describe('establishes a connection', () => {
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
       .then(function(stream) {
-        pc1.addStream(stream);
-        pc2.addStream(stream);
+        stream.getTracks().forEach(track => pc1.addTrack(track, stream));
+        stream.getTracks().forEach(track => pc2.addTrack(track, stream));
         return negotiate(pc1, pc2);
       })
       .catch(throwError);
@@ -136,10 +87,10 @@ describe('establishes a connection', () => {
         }
       };
 
-      pc2.onaddstream = function(event) {
-        expect(event).to.have.property('stream');
-        expect(event.stream.getAudioTracks()).to.have.length(1);
-        expect(event.stream.getVideoTracks()).to.have.length(1);
+      pc2.ontrack = function(event) {
+        expect(event.streams).to.have.length(1);
+        expect(event.streams[0].getAudioTracks()).to.have.length(1);
+        expect(event.streams[0].getVideoTracks()).to.have.length(1);
       };
 
       var constraints = {audio: true, video: true};
@@ -161,10 +112,10 @@ describe('establishes a connection', () => {
         }
       };
 
-      pc2.onaddstream = function(event) {
-        expect(event).to.have.property('stream');
-        expect(event.stream.getAudioTracks()).to.have.length(1);
-        expect(event.stream.getVideoTracks()).to.have.length(0);
+      pc2.ontrack = function(event) {
+        expect(event.streams).to.have.length(1);
+        expect(event.streams[0].getAudioTracks()).to.have.length(1);
+        expect(event.streams[0].getVideoTracks()).to.have.length(0);
       };
 
       var constraints = {audio: true, video: true};
@@ -188,10 +139,10 @@ describe('establishes a connection', () => {
         }
       };
 
-      pc2.onaddstream = function(event) {
-        expect(event).to.have.property('stream');
-        expect(event.stream.getTracks()).to.have.length(1);
-        streams.push(event.stream);
+      pc2.ontrack = function(event) {
+        expect(event.streams).to.have.length(1);
+        expect(event.streams[0].getTracks()).to.have.length(1);
+        streams.push(event.streams[0]);
       };
 
       var constraints = {audio: true, video: true};
@@ -221,12 +172,12 @@ describe('establishes a connection', () => {
 
     pc1.onicecandidate = (event) => {
       if (event.candidate) {
-        pc2.addIceCandidate(event.candidate, noop, throwError);
+        pc2.addIceCandidate(event.candidate).catch(throwError);
       }
     };
     pc2.onicecandidate = (event) => {
       if (event.candidate) {
-        pc1.addIceCandidate(event.candidate, noop, throwError);
+        pc1.addIceCandidate(event.candidate).catch(throwError);
       }
     };
 
@@ -257,13 +208,13 @@ describe('establishes a connection', () => {
   });
 
   it('and calls the video loadedmetadata', (done) => {
-    pc2.addEventListener('addstream', function(e) {
+    pc2.addEventListener('track', function(e) {
       var v = document.createElement('video');
       v.autoplay = true;
       v.addEventListener('loadedmetadata', function() {
         done();
       });
-      v.srcObject = e.stream;
+      v.srcObject = e.streams[0];
     });
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
@@ -286,7 +237,7 @@ describe('establishes a connection', () => {
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
       .then(function(stream) {
-        pc1.addStream(stream);
+        stream.getTracks().forEach(track => pc1.addTrack(track, stream));
         return negotiate(pc1, pc2);
       })
       .catch(throwError);

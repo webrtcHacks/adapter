@@ -5,14 +5,12 @@
  *  that can be found in the LICENSE file in the root of the source
  *  tree.
  */
-import * as utils from './utils';
+import * as utils from './utils.js';
 
 // Browser shims.
-import * as chromeShim from './chrome/chrome_shim';
-import * as firefoxShim from './firefox/firefox_shim';
-import * as safariShim from './safari/safari_shim';
-import * as commonShim from './common_shim';
-import * as sdp from 'sdp';
+import * as firefoxShim from './firefox/firefox_shim.js';
+import * as safariShim from './safari/safari_shim.js';
+import * as commonShim from './common_shim.js';
 
 // Shimming starts here.
 export function adapterFactory({window} = {}, options = {
@@ -30,15 +28,12 @@ export function adapterFactory({window} = {}, options = {
     extractVersion: utils.extractVersion,
     disableLog: utils.disableLog,
     disableWarnings: utils.disableWarnings,
-    // Expose sdp as a convenience. For production apps include directly.
-    sdp,
   };
 
   // Shim browser if found.
   switch (browserDetails.browser) {
     case 'chrome':
-      if (!chromeShim || !chromeShim.shimPeerConnection ||
-          !options.shimChrome) {
+      if (!options.shimChrome) {
         logging('Chrome shim is not included in this adapter release.');
         return adapter;
       }
@@ -47,32 +42,11 @@ export function adapterFactory({window} = {}, options = {
         return adapter;
       }
       logging('adapter.js shimming chrome.');
-      // Export to the adapter global object visible in the browser.
-      adapter.browserShim = chromeShim;
 
-      // Must be called before shimPeerConnection.
-      commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
-      commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
-
-      chromeShim.shimGetUserMedia(window, browserDetails);
-      chromeShim.shimMediaStream(window, browserDetails);
-      chromeShim.shimPeerConnection(window, browserDetails);
-      chromeShim.shimOnTrack(window, browserDetails);
-      chromeShim.shimAddTrackRemoveTrack(window, browserDetails);
-      chromeShim.shimGetSendersWithDtmf(window, browserDetails);
-      chromeShim.shimSenderReceiverGetStats(window, browserDetails);
-      chromeShim.fixNegotiationNeeded(window, browserDetails);
-
-      commonShim.shimRTCIceCandidate(window, browserDetails);
-      commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
-      commonShim.shimConnectionState(window, browserDetails);
-      commonShim.shimMaxMessageSize(window, browserDetails);
       commonShim.shimSendThrowTypeError(window, browserDetails);
-      commonShim.removeExtmapAllowMixed(window, browserDetails);
       break;
     case 'firefox':
-      if (!firefoxShim || !firefoxShim.shimPeerConnection ||
-          !options.shimFirefox) {
+      if (!options.shimFirefox) {
         logging('Firefox shim is not included in this adapter release.');
         return adapter;
       }
@@ -80,27 +54,7 @@ export function adapterFactory({window} = {}, options = {
       // Export to the adapter global object visible in the browser.
       adapter.browserShim = firefoxShim;
 
-      // Must be called before shimPeerConnection.
-      commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
-      commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
-
-      firefoxShim.shimGetUserMedia(window, browserDetails);
-      firefoxShim.shimPeerConnection(window, browserDetails);
       firefoxShim.shimGetStats(window, browserDetails);
-      firefoxShim.shimOnTrack(window, browserDetails);
-      firefoxShim.shimRemoveStream(window, browserDetails);
-      firefoxShim.shimSenderGetStats(window, browserDetails);
-      firefoxShim.shimReceiverGetStats(window, browserDetails);
-      firefoxShim.shimRTCDataChannel(window, browserDetails);
-      firefoxShim.shimAddTransceiver(window, browserDetails);
-      firefoxShim.shimGetParameters(window, browserDetails);
-      firefoxShim.shimCreateOffer(window, browserDetails);
-      firefoxShim.shimCreateAnswer(window, browserDetails);
-
-      commonShim.shimRTCIceCandidate(window, browserDetails);
-      commonShim.shimConnectionState(window, browserDetails);
-      commonShim.shimMaxMessageSize(window, browserDetails);
-      commonShim.shimSendThrowTypeError(window, browserDetails);
       break;
     case 'safari':
       if (!safariShim || !options.shimSafari) {
@@ -111,24 +65,10 @@ export function adapterFactory({window} = {}, options = {
       // Export to the adapter global object visible in the browser.
       adapter.browserShim = safariShim;
 
-      // Must be called before shimCallbackAPI.
-      commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
-      commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
-
-      safariShim.shimRTCIceServerUrls(window, browserDetails);
       safariShim.shimCreateOfferLegacy(window, browserDetails);
-      safariShim.shimCallbacksAPI(window, browserDetails);
-      safariShim.shimLocalStreamsAPI(window, browserDetails);
-      safariShim.shimRemoteStreamsAPI(window, browserDetails);
-      safariShim.shimTrackEventTransceiver(window, browserDetails);
-      safariShim.shimGetUserMedia(window, browserDetails);
-      safariShim.shimAudioContext(window, browserDetails);
 
-      commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
-      commonShim.shimMaxMessageSize(window, browserDetails);
       commonShim.shimSendThrowTypeError(window, browserDetails);
-      commonShim.removeExtmapAllowMixed(window, browserDetails);
       break;
     default:
       logging('Unsupported browser!');

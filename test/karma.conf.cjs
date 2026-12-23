@@ -113,16 +113,13 @@ module.exports = async(config) => {
 
   config.set({
     basePath: '..',
-    frameworks: ['browserify', 'mocha', 'chai'],
+    frameworks: ['mocha', 'chai'],
     files: [
-      'dist/adapter_core5.js',
+      'out/adapter.js',
       'test/getusermedia-mocha.js',
       'test/e2e/*.js',
     ],
     exclude: [],
-    preprocessors: {
-      'dist/adapter_core5.js': ['browserify']
-    },
     reporters: ['mocha'],
     port: 9876,
     colors: true,
@@ -160,10 +157,5 @@ module.exports = async(config) => {
     singleRun: true,
     concurrency: Infinity,
     browsers,
-    browserify: {
-      debug: true,
-      transform: ['brfs'],
-      standalone: 'adapter',
-    },
   });
 };

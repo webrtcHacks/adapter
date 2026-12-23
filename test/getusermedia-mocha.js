@@ -8,8 +8,8 @@
 /* eslint-env node */
 /* global beforeEach, afterEach */
 
-/* wrap navigator.getUserMedia and navigator.mediaDevices.getUserMedia
- * so that any streams acquired are released after each test.
+/* wrap navigator.mediaDevices.getUserMedia so that any streams acquired
+ * are released after each test.
  */
 beforeEach(() => {
   const streams = [];
@@ -19,22 +19,6 @@ beforeEach(() => {
     });
     streams.length = 0;
   };
-
-  if (navigator.getUserMedia) {
-    const origGetUserMedia = navigator.getUserMedia.bind(navigator);
-    navigator.getUserMedia = (constraints, cb, eb) => {
-      origGetUserMedia(constraints, (stream) => {
-        streams.push(stream);
-        if (cb) {
-          cb.apply(null, [stream]);
-        }
-      }, eb);
-    };
-    navigator.getUserMedia.restore = () => {
-      navigator.getUserMedia = origGetUserMedia;
-      release();
-    };
-  }
 
   const origMediaDevicesGetUserMedia =
       navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -52,9 +36,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  if (navigator.getUserMedia) {
-    navigator.getUserMedia.restore();
-  }
   navigator.mediaDevices.getUserMedia.restore();
 });
 
