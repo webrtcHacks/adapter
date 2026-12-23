@@ -9,7 +9,6 @@
 'use strict';
 
 export {shimGetUserMedia} from './getusermedia.js';
-export {shimGetDisplayMedia} from './getdisplaymedia.js';
 
 export function shimGetStats(window, browserDetails) {
   if (!window.RTCPeerConnection) {
