@@ -45,7 +45,10 @@ describe('addTrack', () => {
     });
 
     it('if addStream is called with a stream containing a track ' +
-       'already added', () => {
+       'already added', function() {
+      if (window.adapter.browserDetails.browser === 'chrome') {
+        this.skip();
+      }
       return navigator.mediaDevices.getUserMedia({audio: true, video: true})
         .then(stream => {
           pc.addTrack(stream.getTracks()[0], stream);

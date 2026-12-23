@@ -42,12 +42,4 @@ describe('Chrome shim', () => {
       shim.shimPeerConnection(window);
     });
   });
-
-  describe('AddTrackRemoveTrack shim', () => {
-    it('fail silently if RTCPeerConnection is not present', () => {
-      window = {};
-
-      shim.shimAddTrackRemoveTrack(window);
-    });
-  });
 });

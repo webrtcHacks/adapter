@@ -13,7 +13,7 @@ export function shimMediaStream(window) {
 }
 
 export function shimGetSendersWithDtmf(window) {
-  // Overrides addTrack/removeTrack, depends on shimAddTrackRemoveTrack.
+  // Overrides addTrack/removeTrack.
   if (typeof window === 'object' && window.RTCPeerConnection &&
       !('getSenders' in window.RTCPeerConnection.prototype) &&
       'createDTMFSender' in window.RTCPeerConnection.prototype) {
@@ -108,88 +108,6 @@ export function shimGetSendersWithDtmf(window) {
       }
     });
   }
-}
-
-export function shimAddTrackRemoveTrackWithNative(window) {
-  // shim addTrack/removeTrack with native variants in order to make
-  // the interactions with legacy getLocalStreams behave as in other browsers.
-  // Keeps a mapping stream.id => [stream, rtpsenders...]
-  window.RTCPeerConnection.prototype.getLocalStreams =
-    function getLocalStreams() {
-      this._shimmedLocalStreams = this._shimmedLocalStreams || {};
-      return Object.keys(this._shimmedLocalStreams)
-        .map(streamId => this._shimmedLocalStreams[streamId][0]);
-    };
-
-  const origAddTrack = window.RTCPeerConnection.prototype.addTrack;
-  window.RTCPeerConnection.prototype.addTrack =
-    function addTrack(track, ...args) {
-      const stream = args[0];
-      if (!stream) {
-        return origAddTrack.apply(this, [track, ...args]);
-      }
-      this._shimmedLocalStreams = this._shimmedLocalStreams || {};
-
-      const sender = origAddTrack.apply(this, [track, ...args]);
-      if (!this._shimmedLocalStreams[stream.id]) {
-        this._shimmedLocalStreams[stream.id] = [stream, sender];
-      } else if (this._shimmedLocalStreams[stream.id].indexOf(sender) === -1) {
-        this._shimmedLocalStreams[stream.id].push(sender);
-      }
-      return sender;
-    };
-
-  const origAddStream = window.RTCPeerConnection.prototype.addStream;
-  window.RTCPeerConnection.prototype.addStream =
-    function addStream(stream, ...args) {
-      this._shimmedLocalStreams = this._shimmedLocalStreams || {};
-
-      stream.getTracks().forEach(track => {
-        const alreadyExists = this.getSenders().find(s => s.track === track);
-        if (alreadyExists) {
-          throw new DOMException('Track already exists.',
-            'InvalidAccessError');
-        }
-      });
-      const existingSenders = this.getSenders();
-      origAddStream.apply(this, [stream, ...args]);
-      const newSenders = this.getSenders()
-        .filter(newSender => existingSenders.indexOf(newSender) === -1);
-      this._shimmedLocalStreams[stream.id] = [stream].concat(newSenders);
-    };
-
-  const origRemoveStream = window.RTCPeerConnection.prototype.removeStream;
-  window.RTCPeerConnection.prototype.removeStream =
-    function removeStream(stream, ...args) {
-      this._shimmedLocalStreams = this._shimmedLocalStreams || {};
-      delete this._shimmedLocalStreams[stream.id];
-      return origRemoveStream.apply(this, [stream, ...args]);
-    };
-
-  const origRemoveTrack = window.RTCPeerConnection.prototype.removeTrack;
-  window.RTCPeerConnection.prototype.removeTrack =
-    function removeTrack(sender, ...args) {
-      this._shimmedLocalStreams = this._shimmedLocalStreams || {};
-      if (sender) {
-        Object.keys(this._shimmedLocalStreams).forEach(streamId => {
-          const idx = this._shimmedLocalStreams[streamId].indexOf(sender);
-          if (idx !== -1) {
-            this._shimmedLocalStreams[streamId].splice(idx, 1);
-          }
-          if (this._shimmedLocalStreams[streamId].length === 1) {
-            delete this._shimmedLocalStreams[streamId];
-          }
-        });
-      }
-      return origRemoveTrack.apply(this, [sender, ...args]);
-    };
-}
-
-export function shimAddTrackRemoveTrack(window) {
-  if (!window.RTCPeerConnection) {
-    return;
-  }
-  return shimAddTrackRemoveTrackWithNative(window);
 }
 
 export function shimPeerConnection(window) {

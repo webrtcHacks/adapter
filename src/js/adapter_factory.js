@@ -56,7 +56,6 @@ export function adapterFactory({window} = {}, options = {
 
       chromeShim.shimMediaStream(window, browserDetails);
       chromeShim.shimPeerConnection(window, browserDetails);
-      chromeShim.shimAddTrackRemoveTrack(window, browserDetails);
       chromeShim.shimGetSendersWithDtmf(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
