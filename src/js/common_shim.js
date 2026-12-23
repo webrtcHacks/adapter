@@ -11,64 +11,7 @@
 import SDPUtils from 'sdp';
 import * as utils from './utils.js';
 
-export function shimRTCIceCandidate(window) {
-  // foundation is arbitrarily chosen as an indicator for full support for
-  // https://w3c.github.io/webrtc-pc/#rtcicecandidate-interface
-  if (!window.RTCIceCandidate || (window.RTCIceCandidate && 'foundation' in
-      window.RTCIceCandidate.prototype)) {
-    return;
-  }
-
-  const NativeRTCIceCandidate = window.RTCIceCandidate;
-  window.RTCIceCandidate = function RTCIceCandidate(args) {
-    // Remove the a= which shouldn't be part of the candidate string.
-    if (typeof args === 'object' && args.candidate &&
-        args.candidate.indexOf('a=') === 0) {
-      args = JSON.parse(JSON.stringify(args));
-      args.candidate = args.candidate.substring(2);
-    }
-
-    if (args.candidate && args.candidate.length) {
-      // Augment the native candidate with the parsed fields.
-      const nativeCandidate = new NativeRTCIceCandidate(args);
-      const parsedCandidate = SDPUtils.parseCandidate(args.candidate);
-      for (const key in parsedCandidate) {
-        if (!(key in nativeCandidate)) {
-          Object.defineProperty(nativeCandidate, key,
-            {value: parsedCandidate[key]});
-        }
-      }
-
-      // Override serializer to not serialize the extra attributes.
-      nativeCandidate.toJSON = function toJSON() {
-        return {
-          candidate: nativeCandidate.candidate,
-          sdpMid: nativeCandidate.sdpMid,
-          sdpMLineIndex: nativeCandidate.sdpMLineIndex,
-          usernameFragment: nativeCandidate.usernameFragment,
-        };
-      };
-      return nativeCandidate;
-    }
-    return new NativeRTCIceCandidate(args);
-  };
-  window.RTCIceCandidate.prototype = NativeRTCIceCandidate.prototype;
-
-  // Hook up the augmented candidate in onicecandidate and
-  // addEventListener('icecandidate', ...)
-  utils.wrapPeerConnectionEvent(window, 'icecandidate', e => {
-    if (e.candidate) {
-      Object.defineProperty(e, 'candidate', {
-        value: new window.RTCIceCandidate(e.candidate),
-        writable: 'false'
-      });
-    }
-    return e;
-  });
-}
-
 export function shimRTCIceCandidateRelayProtocol(window) {
-  // Uses the candidate attributes, depends on shimRTCIceCandidate.
   if (!window.RTCIceCandidate || (window.RTCIceCandidate && 'relayProtocol' in
       window.RTCIceCandidate.prototype)) {
     return;

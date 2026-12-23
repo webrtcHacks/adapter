@@ -46,7 +46,6 @@ export function adapterFactory({window} = {}, options = {
       }
       logging('adapter.js shimming chrome.');
 
-      commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimSendThrowTypeError(window, browserDetails);
       break;
     case 'firefox':
@@ -59,8 +58,6 @@ export function adapterFactory({window} = {}, options = {
       adapter.browserShim = firefoxShim;
 
       firefoxShim.shimGetStats(window, browserDetails);
-
-      commonShim.shimRTCIceCandidate(window, browserDetails);
       break;
     case 'safari':
       if (!safariShim || !options.shimSafari) {
@@ -73,7 +70,6 @@ export function adapterFactory({window} = {}, options = {
 
       safariShim.shimCreateOfferLegacy(window, browserDetails);
 
-      commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
       commonShim.shimMaxMessageSize(window);
       commonShim.shimSendThrowTypeError(window, browserDetails);

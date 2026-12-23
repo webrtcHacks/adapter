@@ -6,7 +6,6 @@ declare module "webrtc-adapter" {
     }
 
     interface ICommonShim {
-        shimRTCIceCandidate(window: Window): void;
         shimMaxMessageSize(window: Window): void;
         shimSendThrowTypeError(window: Window): void;
         removeAllowExtmapMixed(window: Window): void;
