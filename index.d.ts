@@ -22,7 +22,6 @@ declare module "webrtc-adapter" {
         shimCallbacksAPI(window: Window): void;
         shimGetUserMedia(window: Window): void;
         shimRTCIceServerUrls(window: Window): void;
-        shimTrackEventTransceiver(window: Window): void;
         shimCreateOfferLegacy(window: Window): void;
     }
 

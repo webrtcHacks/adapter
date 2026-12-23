@@ -275,19 +275,6 @@ export function shimRTCIceServerUrls(window) {
   }
 }
 
-export function shimTrackEventTransceiver(window) {
-  // Add event.transceiver member over deprecated event.receiver
-  if (typeof window === 'object' && window.RTCTrackEvent &&
-      'receiver' in window.RTCTrackEvent.prototype &&
-      !('transceiver' in window.RTCTrackEvent.prototype)) {
-    Object.defineProperty(window.RTCTrackEvent.prototype, 'transceiver', {
-      get() {
-        return {receiver: this.receiver};
-      }
-    });
-  }
-}
-
 export function shimCreateOfferLegacy(window) {
   const origCreateOffer = window.RTCPeerConnection.prototype.createOffer;
   window.RTCPeerConnection.prototype.createOffer =
