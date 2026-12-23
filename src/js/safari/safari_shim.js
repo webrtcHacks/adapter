@@ -7,18 +7,6 @@
  */
 'use strict';
 
-export function shimGetUserMedia(window) {
-  const navigator = window && window.navigator;
-
-  if (!navigator.getUserMedia && navigator.mediaDevices &&
-    navigator.mediaDevices.getUserMedia) {
-    navigator.getUserMedia = function getUserMedia(constraints, cb, errcb) {
-      navigator.mediaDevices.getUserMedia(constraints)
-        .then(cb, errcb);
-    }.bind(navigator);
-  }
-}
-
 export function shimCreateOfferLegacy(window) {
   const origCreateOffer = window.RTCPeerConnection.prototype.createOffer;
   window.RTCPeerConnection.prototype.createOffer =

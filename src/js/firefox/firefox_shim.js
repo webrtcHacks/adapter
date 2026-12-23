@@ -8,8 +8,6 @@
 /* eslint-env node */
 'use strict';
 
-export {shimGetUserMedia} from './getusermedia.js';
-
 export function shimGetStats(window, browserDetails) {
   if (!window.RTCPeerConnection) {
     return; // probably media.peerconnection.enabled=false in about:config

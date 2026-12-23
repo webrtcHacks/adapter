@@ -67,7 +67,6 @@ export function adapterFactory({window} = {}, options = {
       commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
-      firefoxShim.shimGetUserMedia(window, browserDetails);
       firefoxShim.shimGetStats(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
@@ -88,7 +87,6 @@ export function adapterFactory({window} = {}, options = {
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
       safariShim.shimCreateOfferLegacy(window, browserDetails);
-      safariShim.shimGetUserMedia(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
