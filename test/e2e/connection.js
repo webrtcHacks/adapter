@@ -11,7 +11,6 @@
 describe('establishes a connection', () => {
   let pc1;
   let pc2;
-  function noop() {}
   function throwError(err) {
     console.error(err.toString());
     throw err;
@@ -42,54 +41,6 @@ describe('establishes a connection', () => {
   afterEach(() => {
     pc1.close();
     pc2.close();
-  });
-
-  it('with legacy callbacks', (done) => {
-    pc1.onicecandidate = function(event) {
-      pc2.addIceCandidate(event.candidate, noop, throwError);
-    };
-    pc2.onicecandidate = function(event) {
-      pc1.addIceCandidate(event.candidate, noop, throwError);
-    };
-    pc1.oniceconnectionstatechange = function() {
-      if (pc1.iceConnectionState === 'connected' ||
-          pc1.iceConnectionState === 'completed') {
-        done();
-      }
-    };
-
-    var constraints = {video: true};
-    navigator.mediaDevices.getUserMedia(constraints)
-      .then(function(stream) {
-        pc1.addStream(stream);
-
-        pc1.createOffer(
-          function(offer) {
-            pc1.setLocalDescription(offer,
-              function() {
-                pc2.setRemoteDescription(offer,
-                  function() {
-                    pc2.createAnswer(
-                      function(answer) {
-                        pc2.setLocalDescription(answer,
-                          function() {
-                            pc1.setRemoteDescription(answer, noop, throwError);
-                          },
-                          throwError
-                        );
-                      },
-                      throwError
-                    );
-                  },
-                  throwError
-                );
-              },
-              throwError
-            );
-          },
-          throwError
-        );
-      });
   });
 
   it('with promises', (done) => {
@@ -221,12 +172,12 @@ describe('establishes a connection', () => {
 
     pc1.onicecandidate = (event) => {
       if (event.candidate) {
-        pc2.addIceCandidate(event.candidate, noop, throwError);
+        pc2.addIceCandidate(event.candidate).catch(throwError);
       }
     };
     pc2.onicecandidate = (event) => {
       if (event.candidate) {
-        pc1.addIceCandidate(event.candidate, noop, throwError);
+        pc1.addIceCandidate(event.candidate).catch(throwError);
       }
     };
 

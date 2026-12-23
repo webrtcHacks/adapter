@@ -84,13 +84,11 @@ export function adapterFactory({window} = {}, options = {
       // Export to the adapter global object visible in the browser.
       adapter.browserShim = safariShim;
 
-      // Must be called before shimCallbackAPI.
       commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
       safariShim.shimRTCIceServerUrls(window, browserDetails);
       safariShim.shimCreateOfferLegacy(window, browserDetails);
-      safariShim.shimCallbacksAPI(window, browserDetails);
       safariShim.shimLocalStreamsAPI(window, browserDetails);
       safariShim.shimRemoteStreamsAPI(window, browserDetails);
       safariShim.shimGetUserMedia(window, browserDetails);

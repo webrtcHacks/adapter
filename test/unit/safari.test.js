@@ -95,67 +95,6 @@ describe('Safari shim', () => {
     });
   });
 
-  describe('shimCallbacksAPI', () => {
-    it('shimCallbacksAPI existence', () => {
-      shim.shimCallbacksAPI(window);
-      expect(window.RTCPeerConnection.prototype.createOffer.length).toBe(0);
-      expect(window.RTCPeerConnection.prototype.createAnswer.length).toBe(0);
-      expect(window.RTCPeerConnection.prototype.setLocalDescription.length)
-        .toBe(0);
-      expect(window.RTCPeerConnection.prototype.setRemoteDescription.length)
-        .toBe(1);
-      expect(window.RTCPeerConnection.prototype.addIceCandidate.length).toBe(0);
-    });
-  });
-
-  ['createOffer', 'createAnswer'].forEach((method) => {
-    describe('legacy ' + method + ' shim', () => {
-      describe('options passing with', () => {
-        let stub;
-        beforeEach(() => {
-          stub = jest.fn();
-          window.RTCPeerConnection.prototype[method] = stub;
-          shim.shimCallbacksAPI(window);
-        });
-
-        it('no arguments', () => {
-          const pc = new window.RTCPeerConnection();
-          pc[method]();
-          expect(stub.mock.calls.length).toBe(1);
-          expect(stub.mock.calls[0]).toEqual([undefined]);
-        });
-
-        it('two callbacks', () => {
-          const pc = new window.RTCPeerConnection();
-          pc[method](null, null);
-          expect(stub.mock.calls.length).toBe(1);
-          expect(stub.mock.calls[0]).toEqual([undefined]);
-        });
-
-        it('a non-function first argument', () => {
-          const pc = new window.RTCPeerConnection();
-          pc[method](1);
-          expect(stub.mock.calls.length).toBe(1);
-          expect(stub.mock.calls[0]).toEqual([1]);
-        });
-
-        it('two callbacks and options', () => {
-          const pc = new window.RTCPeerConnection();
-          pc[method](null, null, 1);
-          expect(stub.mock.calls.length).toBe(1);
-          expect(stub.mock.calls[0]).toEqual([1]);
-        });
-
-        it('two callbacks and two additional arguments', () => {
-          const pc = new window.RTCPeerConnection();
-          pc[method](null, null, 1, 2);
-          expect(stub.mock.calls.length).toBe(1);
-          expect(stub.mock.calls[0]).toEqual([1]);
-        });
-      });
-    });
-  });
-
   describe('legacy createOffer shim converts offer into transceivers', () => {
     let pc, stub, options;
     beforeEach(() => {
