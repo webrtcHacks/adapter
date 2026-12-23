@@ -15,7 +15,6 @@ declare module "webrtc-adapter" {
 
     interface IChromeShim {
         shimMediaStream(window: Window): void;
-        shimGetSendersWithDtmf(window: Window): void;
         shimPeerConnection(window: Window): void;
     }
 
