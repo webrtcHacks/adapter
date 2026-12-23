@@ -87,10 +87,10 @@ describe('establishes a connection', () => {
         }
       };
 
-      pc2.onaddstream = function(event) {
-        expect(event).to.have.property('stream');
-        expect(event.stream.getAudioTracks()).to.have.length(1);
-        expect(event.stream.getVideoTracks()).to.have.length(1);
+      pc2.ontrack = function(event) {
+        expect(event.streams).to.have.length(1);
+        expect(event.streams[0].getAudioTracks()).to.have.length(1);
+        expect(event.streams[0].getVideoTracks()).to.have.length(1);
       };
 
       var constraints = {audio: true, video: true};
@@ -112,10 +112,10 @@ describe('establishes a connection', () => {
         }
       };
 
-      pc2.onaddstream = function(event) {
-        expect(event).to.have.property('stream');
-        expect(event.stream.getAudioTracks()).to.have.length(1);
-        expect(event.stream.getVideoTracks()).to.have.length(0);
+      pc2.ontrack = function(event) {
+        expect(event.streams).to.have.length(1);
+        expect(event.streams[0].getAudioTracks()).to.have.length(1);
+        expect(event.streams[0].getVideoTracks()).to.have.length(0);
       };
 
       var constraints = {audio: true, video: true};
@@ -139,10 +139,10 @@ describe('establishes a connection', () => {
         }
       };
 
-      pc2.onaddstream = function(event) {
-        expect(event).to.have.property('stream');
-        expect(event.stream.getTracks()).to.have.length(1);
-        streams.push(event.stream);
+      pc2.ontrack = function(event) {
+        expect(event.streams).to.have.length(1);
+        expect(event.streams[0].getTracks()).to.have.length(1);
+        streams.push(event.streams[0]);
       };
 
       var constraints = {audio: true, video: true};
@@ -208,13 +208,13 @@ describe('establishes a connection', () => {
   });
 
   it('and calls the video loadedmetadata', (done) => {
-    pc2.addEventListener('addstream', function(e) {
+    pc2.addEventListener('track', function(e) {
       var v = document.createElement('video');
       v.autoplay = true;
       v.addEventListener('loadedmetadata', function() {
         done();
       });
-      v.srcObject = e.stream;
+      v.srcObject = e.streams[0];
     });
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)

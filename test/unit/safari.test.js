@@ -15,14 +15,6 @@ describe('Safari shim', () => {
     };
   });
 
-  describe('shimRemoteStreamsAPI', () => {
-    it('getRemoteStreams existence', () => {
-      shim.shimRemoteStreamsAPI(window);
-      const pc = new window.RTCPeerConnection();
-      expect(pc.getRemoteStreams().length).toBe(0);
-    });
-  });
-
   describe('legacy createOffer shim converts offer into transceivers', () => {
     let pc, stub, options;
     beforeEach(() => {

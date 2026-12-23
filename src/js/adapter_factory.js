@@ -89,7 +89,6 @@ export function adapterFactory({window} = {}, options = {
 
       safariShim.shimRTCIceServerUrls(window, browserDetails);
       safariShim.shimCreateOfferLegacy(window, browserDetails);
-      safariShim.shimRemoteStreamsAPI(window, browserDetails);
       safariShim.shimGetUserMedia(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);

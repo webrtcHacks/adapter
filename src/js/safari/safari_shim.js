@@ -8,69 +8,6 @@
 'use strict';
 import * as utils from '../utils.js';
 
-export function shimRemoteStreamsAPI(window) {
-  if (typeof window !== 'object' || !window.RTCPeerConnection) {
-    return;
-  }
-  if (!('getRemoteStreams' in window.RTCPeerConnection.prototype)) {
-    window.RTCPeerConnection.prototype.getRemoteStreams =
-      function getRemoteStreams() {
-        return this._remoteStreams ? this._remoteStreams : [];
-      };
-  }
-  if (!('onaddstream' in window.RTCPeerConnection.prototype)) {
-    Object.defineProperty(window.RTCPeerConnection.prototype, 'onaddstream', {
-      get() {
-        return this._onaddstream;
-      },
-      set(f) {
-        if (this._onaddstream) {
-          this.removeEventListener('addstream', this._onaddstream);
-          this.removeEventListener('track', this._onaddstreampoly);
-        }
-        this.addEventListener('addstream', this._onaddstream = f);
-        this.addEventListener('track', this._onaddstreampoly = (e) => {
-          e.streams.forEach(stream => {
-            if (!this._remoteStreams) {
-              this._remoteStreams = [];
-            }
-            if (this._remoteStreams.includes(stream)) {
-              return;
-            }
-            this._remoteStreams.push(stream);
-            const event = new Event('addstream');
-            event.stream = stream;
-            this.dispatchEvent(event);
-          });
-        });
-      }
-    });
-    const origSetRemoteDescription =
-      window.RTCPeerConnection.prototype.setRemoteDescription;
-    window.RTCPeerConnection.prototype.setRemoteDescription =
-      function setRemoteDescription(description, ...args) {
-        const pc = this;
-        if (!this._onaddstreampoly) {
-          this.addEventListener('track', this._onaddstreampoly = function(e) {
-            e.streams.forEach(stream => {
-              if (!pc._remoteStreams) {
-                pc._remoteStreams = [];
-              }
-              if (pc._remoteStreams.indexOf(stream) >= 0) {
-                return;
-              }
-              pc._remoteStreams.push(stream);
-              const event = new Event('addstream');
-              event.stream = stream;
-              pc.dispatchEvent(event);
-            });
-          });
-        }
-        return origSetRemoteDescription.apply(pc, [description, ...args]);
-      };
-  }
-}
-
 export function shimGetUserMedia(window) {
   const navigator = window && window.navigator;
 
