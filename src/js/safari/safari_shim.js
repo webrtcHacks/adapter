@@ -6,7 +6,6 @@
  *  tree.
  */
 'use strict';
-import * as utils from '../utils.js';
 
 export function shimGetUserMedia(window) {
   const navigator = window && window.navigator;
@@ -17,43 +16,6 @@ export function shimGetUserMedia(window) {
       navigator.mediaDevices.getUserMedia(constraints)
         .then(cb, errcb);
     }.bind(navigator);
-  }
-}
-
-export function shimRTCIceServerUrls(window) {
-  if (!window.RTCPeerConnection) {
-    return;
-  }
-  // migrate from non-spec RTCIceServer.url to RTCIceServer.urls
-  const OrigPeerConnection = window.RTCPeerConnection;
-  window.RTCPeerConnection =
-    function RTCPeerConnection(config, ...args) {
-      if (config && config.iceServers) {
-        const newIceServers = [];
-        for (let i = 0; i < config.iceServers.length; i++) {
-          let server = config.iceServers[i];
-          if (server.urls === undefined && server.url) {
-            utils.deprecated('RTCIceServer.url', 'RTCIceServer.urls');
-            server = JSON.parse(JSON.stringify(server));
-            server.urls = server.url;
-            delete server.url;
-            newIceServers.push(server);
-          } else {
-            newIceServers.push(config.iceServers[i]);
-          }
-        }
-        config.iceServers = newIceServers;
-      }
-      return new OrigPeerConnection(config, [...args]);
-    };
-  window.RTCPeerConnection.prototype = OrigPeerConnection.prototype;
-  // wrap static methods. Currently just generateCertificate.
-  if ('generateCertificate' in OrigPeerConnection) {
-    Object.defineProperty(window.RTCPeerConnection, 'generateCertificate', {
-      get() {
-        return OrigPeerConnection.generateCertificate;
-      }
-    });
   }
 }
 

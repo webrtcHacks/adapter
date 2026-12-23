@@ -18,7 +18,6 @@ declare module "webrtc-adapter" {
 
     interface ISafariShim {
         shimGetUserMedia(window: Window): void;
-        shimRTCIceServerUrls(window: Window): void;
         shimCreateOfferLegacy(window: Window): void;
     }
 

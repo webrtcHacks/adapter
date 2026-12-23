@@ -87,7 +87,6 @@ export function adapterFactory({window} = {}, options = {
       commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
-      safariShim.shimRTCIceServerUrls(window, browserDetails);
       safariShim.shimCreateOfferLegacy(window, browserDetails);
       safariShim.shimGetUserMedia(window, browserDetails);
 
