@@ -8,7 +8,6 @@
 /* eslint-env node */
 'use strict';
 
-import * as utils from '../utils.js';
 export {shimGetUserMedia} from './getusermedia.js';
 export {shimGetDisplayMedia} from './getdisplaymedia.js';
 
@@ -42,63 +41,6 @@ export function shimGetStats(window, browserDetails) {
     }
     return nativeGetStats.apply(this, [selector || null])
       .then(onSucc, onErr);
-  };
-}
-
-export function shimSenderGetStats(window) {
-  if (!(typeof window === 'object' && window.RTCPeerConnection &&
-      window.RTCRtpSender)) {
-    return;
-  }
-  if (window.RTCRtpSender && 'getStats' in window.RTCRtpSender.prototype) {
-    return;
-  }
-  const origGetSenders = window.RTCPeerConnection.prototype.getSenders;
-  if (origGetSenders) {
-    window.RTCPeerConnection.prototype.getSenders = function getSenders() {
-      const senders = origGetSenders.apply(this, []);
-      senders.forEach(sender => sender._pc = this);
-      return senders;
-    };
-  }
-
-  const origAddTrack = window.RTCPeerConnection.prototype.addTrack;
-  if (origAddTrack) {
-    window.RTCPeerConnection.prototype.addTrack =
-      function addTrack(track, ...args) {
-        const sender = origAddTrack.apply(this, [track, ...args]);
-        sender._pc = this;
-        return sender;
-      };
-  }
-  window.RTCRtpSender.prototype.getStats = function getStats() {
-    return this.track ? this._pc.getStats(this.track) :
-      Promise.resolve(new Map());
-  };
-}
-
-export function shimReceiverGetStats(window) {
-  if (!(typeof window === 'object' && window.RTCPeerConnection &&
-      window.RTCRtpSender)) {
-    return;
-  }
-  if (window.RTCRtpSender && 'getStats' in window.RTCRtpReceiver.prototype) {
-    return;
-  }
-  const origGetReceivers = window.RTCPeerConnection.prototype.getReceivers;
-  if (origGetReceivers) {
-    window.RTCPeerConnection.prototype.getReceivers = function getReceivers() {
-      const receivers = origGetReceivers.apply(this, []);
-      receivers.forEach(receiver => receiver._pc = this);
-      return receivers;
-    };
-  }
-  utils.wrapPeerConnectionEvent(window, 'track', e => {
-    e.receiver._pc = e.srcElement;
-    return e;
-  });
-  window.RTCRtpReceiver.prototype.getStats = function getStats() {
-    return this._pc.getStats(this.track);
   };
 }
 
