@@ -45,7 +45,6 @@ export function adapterFactory({window} = {}, options = {
         return adapter;
       }
       logging('adapter.js shimming chrome.');
-      commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimConnectionState(window, browserDetails);
@@ -60,8 +59,6 @@ export function adapterFactory({window} = {}, options = {
       // Export to the adapter global object visible in the browser.
       adapter.browserShim = firefoxShim;
 
-      commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
-
       firefoxShim.shimGetStats(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
@@ -75,8 +72,6 @@ export function adapterFactory({window} = {}, options = {
       logging('adapter.js shimming safari.');
       // Export to the adapter global object visible in the browser.
       adapter.browserShim = safariShim;
-
-      commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
       safariShim.shimCreateOfferLegacy(window, browserDetails);
 
