@@ -284,37 +284,6 @@ export function removeExtmapAllowMixed(window, browserDetails) {
   };
 }
 
-export function shimAddIceCandidateNullOrEmpty(window, browserDetails) {
-  // Support for addIceCandidate(null or undefined)
-  // as well as addIceCandidate({candidate: "", ...})
-  // https://bugs.chromium.org/p/chromium/issues/detail?id=978582
-  // Note: must be called before other polyfills which change the signature.
-  if (!(window.RTCPeerConnection && window.RTCPeerConnection.prototype)) {
-    return;
-  }
-  const nativeAddIceCandidate =
-      window.RTCPeerConnection.prototype.addIceCandidate;
-  if (!nativeAddIceCandidate || nativeAddIceCandidate.length === 0) {
-    return;
-  }
-  window.RTCPeerConnection.prototype.addIceCandidate =
-    function addIceCandidate(...args) {
-      const candidate = args[0];
-      if (!candidate) {
-        if (args[1]) {
-          args[1].apply(null);
-        }
-        return Promise.resolve();
-      }
-      // Safari ignores {candidate: "", ...}, exact version unknown but works in
-      // the same version that also ignores addIceCandidate(null).
-      if (browserDetails.browser === 'safari' && candidate.candidate === '') {
-        return Promise.resolve();
-      }
-      return nativeAddIceCandidate.apply(this, args);
-    };
-}
-
 // Note: Make sure to call this ahead of APIs that modify
 // setLocalDescription.length
 export function shimParameterlessSetLocalDescription(window, browserDetails) {
