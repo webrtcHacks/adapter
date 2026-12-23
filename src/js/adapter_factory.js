@@ -71,7 +71,6 @@ export function adapterFactory({window} = {}, options = {
       safariShim.shimCreateOfferLegacy(window, browserDetails);
 
       commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
-      commonShim.shimMaxMessageSize(window);
       commonShim.shimSendThrowTypeError(window, browserDetails);
       break;
     default:

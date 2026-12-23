@@ -176,8 +176,6 @@ describe('maxMessageSize', () => {
 
   // Note: These run in e2e as a browser is needed for them to run
   describe('is as expected for', () => {
-    window.adapter.commonShim.shimMaxMessageSize(window, browserDetails);
-
     // Map specific browser versions to a test case.
     // You can use the following version comparators: '<=', '>=' and '=='.
     // Multiple comparators can be chained with ',' which is equivalent to the

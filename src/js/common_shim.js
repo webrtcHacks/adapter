@@ -8,7 +8,6 @@
 /* eslint-env node */
 'use strict';
 
-import SDPUtils from 'sdp';
 import * as utils from './utils.js';
 
 export function shimRTCIceCandidateRelayProtocol(window) {
@@ -33,66 +32,6 @@ export function shimRTCIceCandidateRelayProtocol(window) {
     }
     return e;
   });
-}
-
-export function shimMaxMessageSize(window) {
-  // The sctp getter is not installed when RTCSctpTransport is native so nothing
-  // can read what setRemoteDescription computes.
-  if (!window.RTCPeerConnection ||
-      'sctp' in window.RTCPeerConnection.prototype) {
-    return;
-  }
-
-  Object.defineProperty(window.RTCPeerConnection.prototype, 'sctp', {
-    get() {
-      return typeof this._sctp === 'undefined' ? null : this._sctp;
-    }
-  });
-
-  const sctpInDescription = function(description) {
-    if (!description || !description.sdp) {
-      return false;
-    }
-    const sections = SDPUtils.splitSections(description.sdp);
-    sections.shift();
-    return sections.some(mediaSection => {
-      const mLine = SDPUtils.parseMLine(mediaSection);
-      return mLine && mLine.kind === 'application'
-          && mLine.protocol.indexOf('SCTP') !== -1;
-    });
-  };
-
-  const getMaxMessageSize = function(description) {
-    // 65536 bytes is the default value from the SDP spec. 0 means unlimited.
-    const match = SDPUtils.matchPrefix(description.sdp,
-      'a=max-message-size:');
-    const remoteMaxMessageSize = match.length > 0
-      ? parseInt(match[0].substring(19), 10) : 65536;
-    return remoteMaxMessageSize === 0 ? 65536
-      : Math.min(65536, remoteMaxMessageSize);
-  };
-
-  const origSetRemoteDescription =
-      window.RTCPeerConnection.prototype.setRemoteDescription;
-  window.RTCPeerConnection.prototype.setRemoteDescription =
-    function setRemoteDescription(description, ...args) {
-      this._sctp = null;
-      if (sctpInDescription(description)) {
-        const maxMessageSize = getMaxMessageSize(description);
-
-        // Create a dummy RTCSctpTransport object and the 'maxMessageSize'
-        // attribute.
-        const sctp = {};
-        Object.defineProperty(sctp, 'maxMessageSize', {
-          get() {
-            return maxMessageSize;
-          }
-        });
-        this._sctp = sctp;
-      }
-
-      return origSetRemoteDescription.apply(this, [description, ...args]);
-    };
 }
 
 export function shimSendThrowTypeError(window, browserDetails) {
