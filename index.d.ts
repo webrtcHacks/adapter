@@ -9,7 +9,6 @@ declare module "webrtc-adapter" {
         shimRTCIceCandidate(window: Window): void;
         shimMaxMessageSize(window: Window): void;
         shimSendThrowTypeError(window: Window): void;
-        shimConnectionState(window: Window): void;
         removeAllowExtmapMixed(window: Window): void;
     }
 
