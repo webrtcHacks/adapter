@@ -14,7 +14,6 @@ declare module "webrtc-adapter" {
     }
 
     interface IFirefoxShim {
-        shimOnTrack(window: Window): void;
         shimRTCDataChannel(window: Window): void;
     }
 

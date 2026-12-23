@@ -11,18 +11,6 @@
 export {shimGetUserMedia} from './getusermedia.js';
 export {shimGetDisplayMedia} from './getdisplaymedia.js';
 
-export function shimOnTrack(window) {
-  if (typeof window === 'object' && window.RTCTrackEvent &&
-      ('receiver' in window.RTCTrackEvent.prototype) &&
-      !('transceiver' in window.RTCTrackEvent.prototype)) {
-    Object.defineProperty(window.RTCTrackEvent.prototype, 'transceiver', {
-      get() {
-        return {receiver: this.receiver};
-      }
-    });
-  }
-}
-
 export function shimGetStats(window, browserDetails) {
   if (!window.RTCPeerConnection) {
     return; // probably media.peerconnection.enabled=false in about:config
