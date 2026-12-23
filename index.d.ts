@@ -13,11 +13,6 @@ declare module "webrtc-adapter" {
         removeAllowExtmapMixed(window: Window): void;
     }
 
-    interface IChromeShim {
-        shimMediaStream(window: Window): void;
-        shimPeerConnection(window: Window): void;
-    }
-
     interface IFirefoxShim {
         shimOnTrack(window: Window): void;
         shimPeerConnection(window: Window): void;
@@ -41,7 +36,7 @@ declare module "webrtc-adapter" {
     export interface IAdapter {
         browserDetails: IBrowserDetails;
         commonShim: ICommonShim;
-        browserShim: IChromeShim | IFirefoxShim | ISafariShim | undefined;
+        browserShim: IFirefoxShim | ISafariShim | undefined;
         extractVersion(uastring: string, expr: string, pos: number): number;
         disableLog(disable: boolean): void;
         disableWarnings(disable: boolean): void;

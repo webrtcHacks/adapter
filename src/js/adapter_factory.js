@@ -8,7 +8,6 @@
 import * as utils from './utils.js';
 
 // Browser shims.
-import * as chromeShim from './chrome/chrome_shim.js';
 import * as firefoxShim from './firefox/firefox_shim.js';
 import * as safariShim from './safari/safari_shim.js';
 import * as commonShim from './common_shim.js';
@@ -37,8 +36,7 @@ export function adapterFactory({window} = {}, options = {
   // Shim browser if found.
   switch (browserDetails.browser) {
     case 'chrome':
-      if (!chromeShim || !chromeShim.shimPeerConnection ||
-          !options.shimChrome) {
+      if (!options.shimChrome) {
         logging('Chrome shim is not included in this adapter release.');
         return adapter;
       }
@@ -47,15 +45,8 @@ export function adapterFactory({window} = {}, options = {
         return adapter;
       }
       logging('adapter.js shimming chrome.');
-      // Export to the adapter global object visible in the browser.
-      adapter.browserShim = chromeShim;
-
-      // Must be called before shimPeerConnection.
       commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
-
-      chromeShim.shimMediaStream(window, browserDetails);
-      chromeShim.shimPeerConnection(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);
