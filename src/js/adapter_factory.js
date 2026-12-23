@@ -54,14 +54,10 @@ export function adapterFactory({window} = {}, options = {
       commonShim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
       commonShim.shimParameterlessSetLocalDescription(window, browserDetails);
 
-      chromeShim.shimGetUserMedia(window, browserDetails);
       chromeShim.shimMediaStream(window, browserDetails);
       chromeShim.shimPeerConnection(window, browserDetails);
-      chromeShim.shimOnTrack(window, browserDetails);
       chromeShim.shimAddTrackRemoveTrack(window, browserDetails);
       chromeShim.shimGetSendersWithDtmf(window, browserDetails);
-      chromeShim.shimSenderReceiverGetStats(window, browserDetails);
-      chromeShim.fixNegotiationNeeded(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimRTCIceCandidateRelayProtocol(window, browserDetails);

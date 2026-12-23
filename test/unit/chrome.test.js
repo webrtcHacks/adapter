@@ -50,14 +50,4 @@ describe('Chrome shim', () => {
       shim.shimAddTrackRemoveTrack(window);
     });
   });
-
-  describe('getUserMedia shim', () => {
-    it('fail silently if navigator.mediaDevices is not present', () => {
-      window = {
-        navigator: {}
-      };
-
-      shim.shimGetUserMedia(window, {});
-    });
-  });
 });

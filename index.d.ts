@@ -15,13 +15,10 @@ declare module "webrtc-adapter" {
 
     interface IChromeShim {
         shimMediaStream(window: Window): void;
-        shimOnTrack(window: Window): void;
         shimGetSendersWithDtmf(window: Window): void;
-        shimSenderReceiverGetStats(window: Window): void;
         shimAddTrackRemoveTrackWithNative(window: Window): void;
         shimAddTrackRemoveTrack(window: Window): void;
         shimPeerConnection(window: Window): void;
-        fixNegotiationNeeded(window: Window): void;
     }
 
     interface IFirefoxShim {
