@@ -114,22 +114,6 @@ export function shimReceiverGetStats(window) {
   };
 }
 
-export function shimRemoveStream(window) {
-  if (!window.RTCPeerConnection ||
-      'removeStream' in window.RTCPeerConnection.prototype) {
-    return;
-  }
-  window.RTCPeerConnection.prototype.removeStream =
-    function removeStream(stream) {
-      utils.deprecated('removeStream', 'removeTrack');
-      this.getSenders().forEach(sender => {
-        if (sender.track && stream.getTracks().includes(sender.track)) {
-          this.removeTrack(sender);
-        }
-      });
-    };
-}
-
 export function shimRTCDataChannel(window) {
   // rename DataChannel to RTCDataChannel (native fix in FF60):
   // https://bugzilla.mozilla.org/show_bug.cgi?id=1173851

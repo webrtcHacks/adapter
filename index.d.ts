@@ -18,7 +18,6 @@ declare module "webrtc-adapter" {
         shimPeerConnection(window: Window): void;
         shimSenderGetStats(window: Window): void;
         shimReceiverGetStats(window: Window): void;
-        shimRemoveStream(window: Window): void;
         shimRTCDataChannel(window: Window): void;
     }
 
