@@ -130,35 +130,3 @@ export function shimSendThrowTypeError(window, browserDetails) {
     return e;
   });
 }
-
-export function removeExtmapAllowMixed(window, browserDetails) {
-  /* remove a=extmap-allow-mixed for webrtc.org < M71 */
-  if (!window.RTCPeerConnection) {
-    return;
-  }
-  if (browserDetails.browser === 'safari' &&
-      browserDetails._safariVersion >= 13.1) {
-    return;
-  }
-  const nativeSRD = window.RTCPeerConnection.prototype.setRemoteDescription;
-  window.RTCPeerConnection.prototype.setRemoteDescription =
-  function setRemoteDescription(description, ...args) {
-    if (description && description.sdp &&
-        description.sdp.indexOf('\na=extmap-allow-mixed') !== -1) {
-      const sdp = description.sdp.split('\n').filter((line) => {
-        return line.trim() !== 'a=extmap-allow-mixed';
-      }).join('\n');
-      // Safari enforces read-only-ness of RTCSessionDescription fields.
-      if (window.RTCSessionDescription &&
-          description instanceof window.RTCSessionDescription) {
-        description = new window.RTCSessionDescription({
-          type: description.type,
-          sdp,
-        });
-      } else {
-        description.sdp = sdp;
-      }
-    }
-    return nativeSRD.apply(this, [description, ...args]);
-  };
-}

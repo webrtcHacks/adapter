@@ -8,7 +8,6 @@ declare module "webrtc-adapter" {
     interface ICommonShim {
         shimMaxMessageSize(window: Window): void;
         shimSendThrowTypeError(window: Window): void;
-        removeAllowExtmapMixed(window: Window): void;
     }
 
     interface IFirefoxShim {
