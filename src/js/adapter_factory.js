@@ -69,7 +69,6 @@ export function adapterFactory({window} = {}, options = {
 
       firefoxShim.shimGetUserMedia(window, browserDetails);
       firefoxShim.shimGetStats(window, browserDetails);
-      firefoxShim.shimRTCDataChannel(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimConnectionState(window, browserDetails);

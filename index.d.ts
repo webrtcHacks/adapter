@@ -14,7 +14,6 @@ declare module "webrtc-adapter" {
     }
 
     interface IFirefoxShim {
-        shimRTCDataChannel(window: Window): void;
     }
 
     interface ISafariShim {

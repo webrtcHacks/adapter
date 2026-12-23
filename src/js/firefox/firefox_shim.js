@@ -31,11 +31,3 @@ export function shimGetStats(window, browserDetails) {
       .then(onSucc, onErr);
   };
 }
-
-export function shimRTCDataChannel(window) {
-  // rename DataChannel to RTCDataChannel (native fix in FF60):
-  // https://bugzilla.mozilla.org/show_bug.cgi?id=1173851
-  if (window.DataChannel && !window.RTCDataChannel) {
-    window.RTCDataChannel = window.DataChannel;
-  }
-}
