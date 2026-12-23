@@ -72,57 +72,30 @@ describe('removeTrack', () => {
       });
   });
 
-  ['addStream', 'addTrack'].forEach(variant => {
-    describe('after ' + variant + ' for an audio/video track', () => {
-      beforeEach(() => {
-        return navigator.mediaDevices.getUserMedia({audio: true, video: true})
-          .then(stream => {
-            if (variant === 'addStream') {
-              pc.addStream(stream);
-            } else {
-              stream.getTracks().forEach(track => {
-                pc.addTrack(track, stream);
-              });
-            }
+  describe('after addTrack for an audio/video track', () => {
+    beforeEach(() => {
+      return navigator.mediaDevices.getUserMedia({audio: true, video: true})
+        .then(stream => {
+          stream.getTracks().forEach(track => {
+            pc.addTrack(track, stream);
           });
-      });
-
-      describe('after removing a single track', () => {
-        it('only a single sender with a track remains', () => {
-          const senders = pc.getSenders();
-          expect(pc.getSenders()).to.have.length(2);
-
-          pc.removeTrack(senders[0]);
-          const sendersWithTrack = pc.getSenders().filter(s => s.track);
-          expect(sendersWithTrack).to.have.length(1);
         });
+    });
 
-        it('the local stream remains untouched', () => {
-          const senders = pc.getSenders();
+    it('a single sender with a track remains after removing one', () => {
+      const senders = pc.getSenders();
+      expect(senders).to.have.length(2);
 
-          pc.removeTrack(senders[0]);
-          expect(pc.getLocalStreams()).to.have.length(1);
-          expect(pc.getLocalStreams()[0].getTracks()).to.have.length(2);
-        });
-      });
+      pc.removeTrack(senders[0]);
+      const sendersWithTrack = pc.getSenders().filter(s => s.track);
+      expect(sendersWithTrack).to.have.length(1);
+    });
 
-      describe('after removing all tracks', () => {
-        it('no senders with tracks remain', () => {
-          const senders = pc.getSenders();
-          senders.forEach(sender => pc.removeTrack(sender));
-          const sendersWithTrack = pc.getSenders().filter(s => s.track);
-          expect(sendersWithTrack).to.have.length(0);
-        });
-
-        it('no local streams remain', function() {
-          if (window.adapter.browserDetails.browser === 'firefox') {
-            this.skip();
-          }
-          const senders = pc.getSenders();
-          senders.forEach(sender => pc.removeTrack(sender));
-          expect(pc.getLocalStreams()).to.have.length(0);
-        });
-      });
+    it('no senders with tracks remain after removing all', () => {
+      const senders = pc.getSenders();
+      senders.forEach(sender => pc.removeTrack(sender));
+      const sendersWithTrack = pc.getSenders().filter(s => s.track);
+      expect(sendersWithTrack).to.have.length(0);
     });
   });
 });

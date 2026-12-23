@@ -17,7 +17,6 @@ declare module "webrtc-adapter" {
     }
 
     interface ISafariShim {
-        shimLocalStreamsAPI(window: Window): void;
         shimRemoteStreamsAPI(window: Window): void;
         shimGetUserMedia(window: Window): void;
         shimRTCIceServerUrls(window: Window): void;

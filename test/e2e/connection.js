@@ -54,7 +54,7 @@ describe('establishes a connection', () => {
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
       .then(function(stream) {
-        pc1.addStream(stream);
+        stream.getTracks().forEach(track => pc1.addTrack(track, stream));
         return negotiate(pc1, pc2);
       })
       .catch(throwError);
@@ -71,8 +71,8 @@ describe('establishes a connection', () => {
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
       .then(function(stream) {
-        pc1.addStream(stream);
-        pc2.addStream(stream);
+        stream.getTracks().forEach(track => pc1.addTrack(track, stream));
+        stream.getTracks().forEach(track => pc2.addTrack(track, stream));
         return negotiate(pc1, pc2);
       })
       .catch(throwError);
@@ -237,7 +237,7 @@ describe('establishes a connection', () => {
     var constraints = {video: true};
     navigator.mediaDevices.getUserMedia(constraints)
       .then(function(stream) {
-        pc1.addStream(stream);
+        stream.getTracks().forEach(track => pc1.addTrack(track, stream));
         return negotiate(pc1, pc2);
       })
       .catch(throwError);

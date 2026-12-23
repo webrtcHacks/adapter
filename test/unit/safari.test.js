@@ -15,83 +15,11 @@ describe('Safari shim', () => {
     };
   });
 
-  describe('shimStreamsAPI', () => {
-    beforeEach(() => {
-      window.RTCPeerConnection.prototype.addTrack = jest.fn();
-      window.RTCPeerConnection.prototype.removeTrack = jest.fn((sender) => {
-        sender.track = null;
-      });
-      shim.shimLocalStreamsAPI(window);
+  describe('shimRemoteStreamsAPI', () => {
+    it('getRemoteStreams existence', () => {
       shim.shimRemoteStreamsAPI(window);
-    });
-
-    it('shimStreamsAPI existence', () => {
-      expect(window.RTCPeerConnection.prototype.addTrack.length).toBe(1);
-      expect(window.RTCPeerConnection.prototype.addStream.length).toBe(1);
-      expect(window.RTCPeerConnection.prototype.removeStream.length).toBe(1);
-      expect(window.RTCPeerConnection.prototype.getLocalStreams.length).toBe(0);
-      expect(window.RTCPeerConnection.prototype.getRemoteStreams.length)
-        .toBe(0);
-    });
-    it('local streams API', () => {
       const pc = new window.RTCPeerConnection();
-      pc.getSenders = () => [];
-      const stream = {
-        id: 'id1',
-        getTracks: () => [],
-        getAudioTracks: () => [],
-        getVideoTracks: () => [],
-      };
-      expect(pc.getLocalStreams().length).toBe(0);
       expect(pc.getRemoteStreams().length).toBe(0);
-
-      pc.addStream(stream);
-      expect(pc.getLocalStreams()[0]).toBe(stream);
-      expect(pc.getRemoteStreams().length).toBe(0);
-
-      const stream2 = {
-        id: 'id2',
-        getTracks: () => [],
-        getAudioTracks: () => [],
-        getVideoTracks: () => [],
-      };
-      pc.removeStream(stream2);
-      expect(pc.getLocalStreams()[0]).toBe(stream);
-
-      pc.addTrack({}, stream2);
-      expect(pc.getLocalStreams().length).toBe(2);
-      expect(pc.getLocalStreams()[0]).toBe(stream);
-      expect(pc.getLocalStreams()[1]).toBe(stream2);
-
-      pc.removeStream(stream2);
-      expect(pc.getLocalStreams().length).toBe(1);
-      expect(pc.getLocalStreams()[0]).toBe(stream);
-
-      pc.removeStream(stream);
-      expect(pc.getLocalStreams().length).toBe(0);
-    });
-
-    it('removeTrack removes the stream after the last track', () => {
-      const pc = new window.RTCPeerConnection();
-      const audioTrack = {id: 'audio'};
-      const videoTrack = {id: 'video'};
-      const stream = {
-        id: 'id1',
-        getTracks: () => [audioTrack, videoTrack],
-        getAudioTracks: () => [audioTrack],
-        getVideoTracks: () => [videoTrack],
-      };
-      const senders = [{track: audioTrack}, {track: videoTrack}];
-      pc.getSenders = () => senders;
-
-      pc.addStream(stream);
-      expect(pc.getLocalStreams().length).toBe(1);
-
-      pc.removeTrack(senders[0]);
-      expect(pc.getLocalStreams().length).toBe(1);
-
-      pc.removeTrack(senders[1]);
-      expect(pc.getLocalStreams().length).toBe(0);
     });
   });
 
