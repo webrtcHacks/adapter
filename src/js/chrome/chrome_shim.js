@@ -9,7 +9,7 @@
 'use strict';
 import * as utils from '../utils.js';
 
-export {shimGetUserMedia} from './getusermedia';
+export {shimGetUserMedia} from './getusermedia.js';
 
 export function shimMediaStream(window) {
   window.MediaStream = window.MediaStream || window.webkitMediaStream;

@@ -7,7 +7,7 @@
  */
 
 describe('addIceCandidate with null or empty candidate', () => {
-  const shim = require('../../dist/common_shim');
+  const shim = require('../../src/js/common_shim');
   let window;
   let origAddIceCandidate;
   beforeEach(() => {

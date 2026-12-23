@@ -27,22 +27,14 @@ adapter.browserDetails.version
 ```
 for the version according to the user-agent string.
 
-##### NPM
-Copy to desired location in your src tree or use a minify/vulcanize tool (node_modules is usually not published with the code).
-See [webrtc/samples repo](https://github.com/webrtc/samples) as an example on how you can do this.
+The package contains ES6 modules only and is not transpiled.
 
 #### Prebuilt releases
 ##### Web
 In the [gh-pages branch](https://github.com/webrtcHacks/adapter/tree/gh-pages) prebuilt ready to use files can be downloaded/linked directly.
 Latest version can be found at https://webrtc.github.io/adapter/adapter-latest.js.
+It is meant for testing and demos and may include breaking changes. Use NPM or a specific version in production.
 Specific versions can be found at https://webrtc.github.io/adapter/adapter-N.N.N.js, e.g. https://webrtc.github.io/adapter/adapter-1.0.2.js.
-
-##### NPM
-In node_modules/webrtc-adapter/out/ folder you will find 4 files:
-* `adapter.js` - includes all the shims and is visible in the browser under the global `adapter` object (window.adapter).
-* `adapter_no_global.js` - same as `adapter.js` but is not exposed/visible in the browser (you cannot call/interact with the shims in the browser).
-
-Include the file that suits your need in your project.
 
 ## Development ##
 Head over to [test/README.md](https://github.com/webrtcHacks/adapter/blob/master/test/README.md) and get started developing.

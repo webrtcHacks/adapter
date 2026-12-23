@@ -7,7 +7,7 @@
  */
 /* eslint-env node */
 describe('RTCIceCandidate', () => {
-  const shim = require('../../dist/common_shim');
+  const shim = require('../../src/js/common_shim');
   let RTCIceCandidate;
   let window;
   beforeEach(() => {

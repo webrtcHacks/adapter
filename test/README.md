@@ -27,14 +27,12 @@ npm install
 #### Build
 In order to get a usable file, you need to build it.
 ```bash
-grunt build
+npm run build
 ```
-This will result in 2 files in the out/ folder:
-* adapter.js - includes all the shims and is visible in the browser under the global `adapter` object (window.adapter).
-* adapter.js_no_global.js - same as adapter.js but is not exposed/visible in the browser (you cannot call/interact with the shims in the browser).
+This will result in out/adapter.js which includes all the shims and is visible in the browser under the global `adapter` object (window.adapter).
 
 #### Run tests
-Runs grunt and tests in test/tests.js. Change the browser to your choice, more details [here](#changeBrowser)
+Runs eslint, the build and all tests. Change the browser to your choice, more details [here](#changeBrowser)
 ```bash
 BROWSER=chrome BVER=stable npm test
 ```
@@ -73,9 +71,9 @@ Sometimes Chrome may crash when running the tests. This typically shows up in he
 ```
 
 Follow these steps to get a crash dump:
-* add a `browsers = [];` line in test/karma.conf.js to stop karma from starting Chrome
-* change `singlerun` to `false` in test/karma.conf.js
-* run `node_modules/.bin/karma start test/karma.conf.js` in a terminal to start a karma server
+* add a `browsers = [];` line in test/karma.conf.cjs to stop karma from starting Chrome
+* change `singlerun` to `false` in test/karma.conf.cjs
+* run `node_modules/.bin/karma start test/karma.conf.cjs` in a terminal to start a karma server
 * start Chrome with `google-chrome --use-fake-device-for-media-stream --use-fake-ui-for-media-stream http://localhost:9876` 
-* run `node_modules/.bin/karma run test/karma.conf.js` to start the karma run
+* run `node_modules/.bin/karma run test/karma.conf.cjs` to start the karma run
 * wait for the "awww snap" :-)

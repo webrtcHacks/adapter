@@ -8,9 +8,9 @@
 /* eslint-env node */
 'use strict';
 
-import * as utils from '../utils';
-export {shimGetUserMedia} from './getusermedia';
-export {shimGetDisplayMedia} from './getdisplaymedia';
+import * as utils from '../utils.js';
+export {shimGetUserMedia} from './getusermedia.js';
+export {shimGetDisplayMedia} from './getdisplaymedia.js';
 
 export function shimOnTrack(window) {
   if (typeof window === 'object' && window.RTCTrackEvent &&

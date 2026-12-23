@@ -9,7 +9,7 @@
 'use strict';
 
 import SDPUtils from 'sdp';
-import * as utils from './utils';
+import * as utils from './utils.js';
 
 export function shimRTCIceCandidate(window) {
   // foundation is arbitrarily chosen as an indicator for full support for

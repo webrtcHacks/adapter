@@ -6,7 +6,7 @@
  *  tree.
  */
 describe('Safari shim', () => {
-  const shim = require('../../dist/safari/safari_shim');
+  const shim = require('../../src/js/safari/safari_shim');
   let window;
 
   beforeEach(() => {

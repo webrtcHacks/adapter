@@ -5,13 +5,13 @@
  *  that can be found in the LICENSE file in the root of the source
  *  tree.
  */
-import * as utils from './utils';
+import * as utils from './utils.js';
 
 // Browser shims.
-import * as chromeShim from './chrome/chrome_shim';
-import * as firefoxShim from './firefox/firefox_shim';
-import * as safariShim from './safari/safari_shim';
-import * as commonShim from './common_shim';
+import * as chromeShim from './chrome/chrome_shim.js';
+import * as firefoxShim from './firefox/firefox_shim.js';
+import * as safariShim from './safari/safari_shim.js';
+import * as commonShim from './common_shim.js';
 import * as sdp from 'sdp';
 
 // Shimming starts here.

@@ -7,7 +7,7 @@
  */
 
 describe('compactObject', () => {
-  const compactObject = require('../../dist/utils.js').compactObject;
+  const compactObject = require('../../src/js/utils.js').compactObject;
 
   it('returns an empty object as is', () => {
     expect(compactObject({})).toEqual({});

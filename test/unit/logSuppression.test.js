@@ -7,7 +7,7 @@
  */
 
 describe('Log suppression', () => {
-  const utils = require('../../dist/utils.js');
+  const utils = require('../../src/js/utils.js');
   beforeEach(() => {
     jest.spyOn(console, 'log');
     global.window = {};

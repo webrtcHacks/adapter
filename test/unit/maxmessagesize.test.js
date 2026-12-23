@@ -6,7 +6,7 @@
  *  tree.
  */
 describe('maxMessageSize', () => {
-  const shim = require('../../dist/common_shim');
+  const shim = require('../../src/js/common_shim');
   let window;
   let origSetRemoteDescription;
   beforeEach(() => {
