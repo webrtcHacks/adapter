@@ -29,9 +29,6 @@
     "lint-and-unit-tests": "npm run lint && npm run build && jest test/unit",
     "e2e-tests": "npm run lint && npm run build && karma start test/karma.conf.cjs"
   },
-  "dependencies": {
-    "sdp": "^3.2.0"
-  },
   "devDependencies": {
     "@babel/core": "^7.21.0",
     "@babel/plugin-transform-modules-commonjs": "^7.21.0",

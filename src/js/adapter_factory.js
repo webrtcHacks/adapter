@@ -11,7 +11,6 @@ import * as utils from './utils.js';
 import * as firefoxShim from './firefox/firefox_shim.js';
 import * as safariShim from './safari/safari_shim.js';
 import * as commonShim from './common_shim.js';
-import * as sdp from 'sdp';
 
 // Shimming starts here.
 export function adapterFactory({window} = {}, options = {
@@ -29,8 +28,6 @@ export function adapterFactory({window} = {}, options = {
     extractVersion: utils.extractVersion,
     disableLog: utils.disableLog,
     disableWarnings: utils.disableWarnings,
-    // Expose sdp as a convenience. For production apps include directly.
-    sdp,
   };
 
   // Shim browser if found.
