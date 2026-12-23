@@ -76,10 +76,6 @@ export function adapterFactory({window} = {}, options = {
       firefoxShim.shimSenderGetStats(window, browserDetails);
       firefoxShim.shimReceiverGetStats(window, browserDetails);
       firefoxShim.shimRTCDataChannel(window, browserDetails);
-      firefoxShim.shimAddTransceiver(window, browserDetails);
-      firefoxShim.shimGetParameters(window, browserDetails);
-      firefoxShim.shimCreateOffer(window, browserDetails);
-      firefoxShim.shimCreateAnswer(window, browserDetails);
 
       commonShim.shimRTCIceCandidate(window, browserDetails);
       commonShim.shimConnectionState(window, browserDetails);
