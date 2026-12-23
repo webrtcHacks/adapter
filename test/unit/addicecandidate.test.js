@@ -61,17 +61,7 @@ describe('addIceCandidate with null or empty candidate', () => {
       browserDetails = {browser: 'chrome', version: '88'};
     });
 
-    it('ignores {candidate: ""} before Chrome 78', () => {
-      browserDetails.version = 77;
-      shim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
-
-      const pc = new window.RTCPeerConnection();
-      pc.addIceCandidate({candidate: '', sdpMLineIndex: 0});
-      expect(origAddIceCandidate.mock.calls.length).toBe(0);
-    });
-
-    it('passes {candidate: ""} after Chrome 78', () => {
-      browserDetails.version = 78;
+    it('passes {candidate: ""}', () => {
       shim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
 
       const pc = new window.RTCPeerConnection();
@@ -89,17 +79,7 @@ describe('addIceCandidate with null or empty candidate', () => {
       browserDetails = {browser: 'firefox', version: '69'};
     });
 
-    it('ignores {candidate: ""} before Firefox 68', () => {
-      browserDetails.version = 67;
-      shim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
-
-      const pc = new window.RTCPeerConnection();
-      pc.addIceCandidate({candidate: '', sdpMLineIndex: 0});
-      expect(origAddIceCandidate.mock.calls.length).toBe(0);
-    });
-
-    it('passes {candidate: ""} after Firefox 68', () => {
-      browserDetails.version = 68;
+    it('passes {candidate: ""}', () => {
       shim.shimAddIceCandidateNullOrEmpty(window, browserDetails);
 
       const pc = new window.RTCPeerConnection();

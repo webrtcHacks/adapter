@@ -26,39 +26,6 @@ describe('removal of extmap-allow-mixed', () => {
     });
   });
 
-  describe('Chrome behaviour', () => {
-    let browserDetails;
-    // Override addIceCandidate to simulate legacy behaviour.
-    beforeEach(() => {
-      window.RTCPeerConnection.prototype.setRemoteDescription = function() {
-        return origSetRemoteDescription.apply(this, arguments);
-      };
-      browserDetails = {browser: 'chrome', version: 88};
-    });
-
-    it('does not remove the extmap-allow-mixed line after Chrome 71', () => {
-      browserDetails.version = 71;
-      shim.removeExtmapAllowMixed(window, browserDetails);
-
-      const pc = new window.RTCPeerConnection();
-      pc.setRemoteDescription({sdp: '\n' + sdp});
-      expect(origSetRemoteDescription.mock.calls.length).toBe(1);
-      expect(origSetRemoteDescription.mock.calls[0][0].sdp)
-        .toEqual('\n' + sdp);
-    });
-
-    it('does remove the extmap-allow-mixed line before Chrome 71', () => {
-      browserDetails.version = 70;
-      shim.removeExtmapAllowMixed(window, browserDetails);
-
-      const pc = new window.RTCPeerConnection();
-      pc.setRemoteDescription({sdp: '\n' + sdp});
-      expect(origSetRemoteDescription.mock.calls.length).toBe(1);
-      expect(origSetRemoteDescription.mock.calls[0][0].sdp)
-        .toEqual('\n');
-    });
-  });
-
   describe('Safari behaviour', () => {
     let browserDetails;
     // Override addIceCandidate to simulate legacy behaviour.

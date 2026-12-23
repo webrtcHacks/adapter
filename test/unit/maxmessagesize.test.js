@@ -30,27 +30,41 @@ describe('maxMessageSize', () => {
 
   describe('does nothing if', () => {
     it('RTCPeerConnection is not defined', () => {
-      expect(() => shim.shimMaxMessageSize({}, {})).not.toThrow();
+      expect(() => shim.shimMaxMessageSize({})).not.toThrow();
     });
   });
 
   describe('Safari behaviour', () => {
-    const browserDetails = {browser: 'safari', version: 605};
-
     it('does not wrap setRemoteDescription when sctp is supported', () => {
       shimNativeSctp();
-      shim.shimMaxMessageSize(window, browserDetails);
+      shim.shimMaxMessageSize(window);
 
       expect(window.RTCPeerConnection.prototype.setRemoteDescription)
         .toBe(origSetRemoteDescription);
     });
 
     it('wraps setRemoteDescription when sctp is not supported', () => {
-      shim.shimMaxMessageSize(window, browserDetails);
+      shim.shimMaxMessageSize(window);
 
       expect(window.RTCPeerConnection.prototype.setRemoteDescription)
         .not.toBe(origSetRemoteDescription);
       expect(window.RTCPeerConnection.prototype).toHaveProperty('sctp');
+    });
+
+    [
+      ['', 65536],
+      ['a=max-message-size:0\r\n', 65536],
+      ['a=max-message-size:1000\r\n', 1000],
+      ['a=max-message-size:262144\r\n', 65536],
+    ].forEach(([line, expected]) => {
+      it('determines ' + expected + ' for ' + JSON.stringify(line), () => {
+        shim.shimMaxMessageSize(window);
+
+        const pc = new window.RTCPeerConnection();
+        pc.setRemoteDescription({type: 'offer', sdp: 'v=0\r\n' +
+          'm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n' + line});
+        expect(pc.sctp.maxMessageSize).toBe(expected);
+      });
     });
   });
 });

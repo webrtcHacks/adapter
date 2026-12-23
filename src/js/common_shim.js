@@ -92,33 +92,19 @@ export function shimRTCIceCandidateRelayProtocol(window) {
   });
 }
 
-export function shimMaxMessageSize(window, browserDetails) {
-  if (!window.RTCPeerConnection) {
-    return;
-  }
-  if (browserDetails.browser === 'chrome' && browserDetails.version > 102) {
-    // Unified plan is supported so no need to do anything.
-    return;
-  }
-  if (browserDetails.browser === 'firefox' && browserDetails.version >= 113) {
-    // Native RTCSctpTransport, see
-    // https://bugzilla.mozilla.org/show_bug.cgi?id=1278299
-    return;
-  }
-  if (browserDetails.browser === 'safari' &&
+export function shimMaxMessageSize(window) {
+  // The sctp getter is not installed when RTCSctpTransport is native so nothing
+  // can read what setRemoteDescription computes.
+  if (!window.RTCPeerConnection ||
       'sctp' in window.RTCPeerConnection.prototype) {
-    // Native RTCSctpTransport. The sctp getter below is not installed in
-    // that case so nothing can read what setRemoteDescription computes.
     return;
   }
 
-  if (!('sctp' in window.RTCPeerConnection.prototype)) {
-    Object.defineProperty(window.RTCPeerConnection.prototype, 'sctp', {
-      get() {
-        return typeof this._sctp === 'undefined' ? null : this._sctp;
-      }
-    });
-  }
+  Object.defineProperty(window.RTCPeerConnection.prototype, 'sctp', {
+    get() {
+      return typeof this._sctp === 'undefined' ? null : this._sctp;
+    }
+  });
 
   const sctpInDescription = function(description) {
     if (!description || !description.sdp) {
@@ -133,74 +119,14 @@ export function shimMaxMessageSize(window, browserDetails) {
     });
   };
 
-  const getRemoteFirefoxVersion = function(description) {
-    // TODO: Is there a better solution for detecting Firefox?
-    const match = description.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);
-    if (match === null || match.length < 2) {
-      return -1;
-    }
-    const version = parseInt(match[1], 10);
-    // Test for NaN (yes, this is ugly)
-    return version !== version ? -1 : version;
-  };
-
-  const getCanSendMaxMessageSize = function(remoteIsFirefox) {
-    // Every implementation we know can send at least 64 KiB.
-    // Note: Although Chrome is technically able to send up to 256 KiB, the
-    //       data does not reach the other peer reliably.
-    //       See: https://bugs.chromium.org/p/webrtc/issues/detail?id=8419
-    let canSendMaxMessageSize = 65536;
-    if (browserDetails.browser === 'firefox') {
-      if (browserDetails.version < 57) {
-        if (remoteIsFirefox === -1) {
-          // FF < 57 will send in 16 KiB chunks using the deprecated PPID
-          // fragmentation.
-          canSendMaxMessageSize = 16384;
-        } else {
-          // However, other FF (and RAWRTC) can reassemble PPID-fragmented
-          // messages. Thus, supporting ~2 GiB when sending.
-          canSendMaxMessageSize = 2147483637;
-        }
-      } else if (browserDetails.version < 60) {
-        // Currently, all FF >= 57 will reset the remote maximum message size
-        // to the default value when a data channel is created at a later
-        // stage. :(
-        // See: https://bugzilla.mozilla.org/show_bug.cgi?id=1426831
-        canSendMaxMessageSize =
-          browserDetails.version === 57 ? 65535 : 65536;
-      } else {
-        // FF >= 60 supports sending ~2 GiB
-        canSendMaxMessageSize = 2147483637;
-      }
-    }
-    return canSendMaxMessageSize;
-  };
-
-  const getMaxMessageSize = function(description, remoteIsFirefox) {
-    // Note: 65536 bytes is the default value from the SDP spec. Also,
-    //       every implementation we know supports receiving 65536 bytes.
-    let maxMessageSize = 65536;
-
-    // FF 57 has a slightly incorrect default remote max message size, so
-    // we need to adjust it here to avoid a failure when sending.
-    // See: https://bugzilla.mozilla.org/show_bug.cgi?id=1425697
-    if (browserDetails.browser === 'firefox'
-         && browserDetails.version === 57) {
-      maxMessageSize = 65535;
-    }
-
+  const getMaxMessageSize = function(description) {
+    // 65536 bytes is the default value from the SDP spec. 0 means unlimited.
     const match = SDPUtils.matchPrefix(description.sdp,
       'a=max-message-size:');
-    if (match.length > 0) {
-      maxMessageSize = parseInt(match[0].substring(19), 10);
-    } else if (browserDetails.browser === 'firefox' &&
-                remoteIsFirefox !== -1) {
-      // If the maximum message size is not present in the remote SDP and
-      // both local and remote are Firefox, the remote peer can receive
-      // ~2 GiB.
-      maxMessageSize = 2147483637;
-    }
-    return maxMessageSize;
+    const remoteMaxMessageSize = match.length > 0
+      ? parseInt(match[0].substring(19), 10) : 65536;
+    return remoteMaxMessageSize === 0 ? 65536
+      : Math.min(65536, remoteMaxMessageSize);
   };
 
   const origSetRemoteDescription =
@@ -208,41 +134,8 @@ export function shimMaxMessageSize(window, browserDetails) {
   window.RTCPeerConnection.prototype.setRemoteDescription =
     function setRemoteDescription(description, ...args) {
       this._sctp = null;
-      // Chrome decided to not expose .sctp in plan-b mode.
-      // As usual, adapter.js has to do an 'ugly worakaround'
-      // to cover up the mess.
-      if (browserDetails.browser === 'chrome' && browserDetails.version >= 76) {
-        const {sdpSemantics} = this.getConfiguration();
-        if (sdpSemantics === 'plan-b') {
-          Object.defineProperty(this, 'sctp', {
-            get() {
-              return typeof this._sctp === 'undefined' ? null : this._sctp;
-            },
-            enumerable: true,
-            configurable: true,
-          });
-        }
-      }
-
       if (sctpInDescription(description)) {
-        // Check if the remote is FF.
-        const isFirefox = getRemoteFirefoxVersion(description);
-
-        // Get the maximum message size the local peer is capable of sending
-        const canSendMMS = getCanSendMaxMessageSize(isFirefox);
-
-        // Get the maximum message size of the remote peer.
-        const remoteMMS = getMaxMessageSize(description, isFirefox);
-
-        // Determine final maximum message size
-        let maxMessageSize;
-        if (canSendMMS === 0 && remoteMMS === 0) {
-          maxMessageSize = Number.POSITIVE_INFINITY;
-        } else if (canSendMMS === 0 || remoteMMS === 0) {
-          maxMessageSize = Math.max(canSendMMS, remoteMMS);
-        } else {
-          maxMessageSize = Math.min(canSendMMS, remoteMMS);
-        }
+        const maxMessageSize = getMaxMessageSize(description);
 
         // Create a dummy RTCSctpTransport object and the 'maxMessageSize'
         // attribute.
@@ -266,13 +159,6 @@ export function shimSendThrowTypeError(window, browserDetails) {
   }
   if (browserDetails.browser === 'chrome' && browserDetails.version >= 149) {
     // Fixed by https://issues.chromium.org/issues/490588131
-    return;
-  }
-
-  // Note: Although Firefox >= 57 has a native implementation, the maximum
-  //       message size can be reset for all data channels at a later stage.
-  //       See: https://bugzilla.mozilla.org/show_bug.cgi?id=1426831
-  if (browserDetails.browser === 'firefox' && browserDetails.version > 60) {
     return;
   }
 
@@ -371,9 +257,6 @@ export function removeExtmapAllowMixed(window, browserDetails) {
   if (!window.RTCPeerConnection) {
     return;
   }
-  if (browserDetails.browser === 'chrome' && browserDetails.version >= 71) {
-    return;
-  }
   if (browserDetails.browser === 'safari' &&
       browserDetails._safariVersion >= 13.1) {
     return;
@@ -423,16 +306,9 @@ export function shimAddIceCandidateNullOrEmpty(window, browserDetails) {
         }
         return Promise.resolve();
       }
-      // Firefox 68+ emits and processes {candidate: "", ...}, ignore
-      // in older versions.
-      // Native support for ignoring exists for Chrome M77+.
-      // Safari ignores as well, exact version unknown but works in the same
-      // version that also ignores addIceCandidate(null).
-      if (((browserDetails.browser === 'chrome' && browserDetails.version < 78)
-           || (browserDetails.browser === 'firefox'
-               && browserDetails.version < 68)
-           || (browserDetails.browser === 'safari'))
-          && candidate && candidate.candidate === '') {
+      // Safari ignores {candidate: "", ...}, exact version unknown but works in
+      // the same version that also ignores addIceCandidate(null).
+      if (browserDetails.browser === 'safari' && candidate.candidate === '') {
         return Promise.resolve();
       }
       return nativeAddIceCandidate.apply(this, args);
